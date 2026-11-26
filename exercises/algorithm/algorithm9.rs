@@ -2,8 +2,6 @@
 	heap
 	This question requires you to implement a binary heap function
 */
-// I AM NOT DONE
-
 use std::cmp::Ord;
 use std::default::Default;
 
@@ -37,7 +35,8 @@ where
     }
 
     pub fn add(&mut self, value: T) {
-        //TODO
+        self.items.push(value);
+        self.fresh();
     }
 
     fn parent_idx(&self, idx: usize) -> usize {
@@ -57,8 +56,31 @@ where
     }
 
     fn smallest_child_idx(&self, idx: usize) -> usize {
-        //TODO
-		0
+        let left = self.left_child_idx(idx);
+        let right = self.right_child_idx(idx);
+
+        if right > self.count {
+            left
+        } else if (self.comparator)(&self.items[left], &self.items[right]) {
+            left
+        } else {
+            right
+        }
+    }
+
+    fn fresh(&mut self) {
+        let mut i = self.items.len() - 1;
+
+        while i > 0 {
+            let p = self.parent_idx(i);
+
+            if (self.comparator)(&self.items[i], &self.items[p]) {
+                self.items.swap(i, p);
+                i = p;
+            } else {
+                break;
+            }
+        }
     }
 }
 
@@ -84,8 +106,26 @@ where
     type Item = T;
 
     fn next(&mut self) -> Option<T> {
-        //TODO
-		None
+        if self.is_empty() {
+            return None
+        }
+
+        let res = self.items.swap_remove(1);
+        self.count -= 1;
+
+        let mut i = 1;
+
+        while self.children_present(i) {
+            let child = self.smallest_child_idx(i);
+            if (self.comparator)(&self.items[child], &self.items[i]) {
+                self.items.swap(i, child);
+                i = child;
+            } else {
+                break;
+            }
+        }
+
+        Some(res)
     }
 }
 

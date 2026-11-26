@@ -2,11 +2,10 @@
 	double linked list reverse
 	This problem requires you to reverse a doubly linked list
 */
-// I AM NOT DONE
 
-use std::fmt::{self, Display, Formatter};
+use std::fmt::{self, Display, Formatter, write};
 use std::ptr::NonNull;
-use std::vec::*;
+use std::{mem, vec::*};
 
 #[derive(Debug)]
 struct Node<T> {
@@ -73,8 +72,25 @@ impl<T> LinkedList<T> {
         }
     }
 	pub fn reverse(&mut self){
-		// TODO
+        let mut cur = self.start;
+
+        while let Some(mut node) = cur {
+            unsafe {
+                let node_ref = node.as_mut();
+                let next = node_ref.next;
+                std::mem::swap(&mut node_ref.next, &mut node_ref.prev);
+                cur = next;
+            }
+        }
+
+        std::mem::swap(&mut self.start, &mut self.end);
 	}
+}
+
+impl<T> Node<T> {
+    pub fn reverse(&mut self) -> NonNull<Node<T>> {
+        unreachable!()
+    }
 }
 
 impl<T> Display for LinkedList<T>

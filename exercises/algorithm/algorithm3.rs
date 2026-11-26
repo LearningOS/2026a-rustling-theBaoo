@@ -3,11 +3,38 @@
 	This problem requires you to implement a sorting algorithm
 	you can use bubble sorting, insertion sorting, heap sorting, etc.
 */
-// I AM NOT DONE
 
-fn sort<T>(array: &mut [T]){
-	//TODO
+use std::range::legacy;
+
+fn sort<T: PartialOrd>(array: &mut [T]){
+   if array.len() <= 1 {
+       return
+   }
+
+   let pivot = partition(array);
+
+   let (l, r) = array.split_at_mut(pivot);
+
+   sort(l);
+   sort(&mut r[1..]);
 }
+
+fn partition<T: PartialOrd>(arr: &mut [T]) -> usize {
+    let len = arr.len();
+    let mut i = 0;
+
+    for j in 0..len - 1 {
+        if arr[j] < arr[len - 1] {
+            arr.swap(i, j);
+            i += 1;
+        }
+    }
+
+    arr.swap(i, len - 1);
+    
+    i
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

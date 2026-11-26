@@ -3,8 +3,7 @@
 	This problem requires you to implement a basic DFS traversal
 */
 
-// I AM NOT DONE
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 struct Graph {
     adj: Vec<Vec<usize>>, 
@@ -23,7 +22,22 @@ impl Graph {
     }
 
     fn dfs_util(&self, v: usize, visited: &mut HashSet<usize>, visit_order: &mut Vec<usize>) {
-        //TODO
+        let mut visiting = VecDeque::new();
+        visiting.push_front(v);
+        visited.insert(v);
+
+        while let Some(node) = visiting.pop_front() {
+            visit_order.push(node);
+
+            for &next in self.adj[node].iter().rev() {
+                if visited.contains(&next) {
+                    continue
+                }
+
+                visiting.push_front(next);
+                visited.insert(next);
+            }
+        }
     }
 
     // Perform a depth-first search on the graph, return the order of visited nodes

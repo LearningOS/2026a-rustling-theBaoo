@@ -2,7 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
 
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
@@ -69,15 +68,91 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
+	pub fn merge(mut list_a:LinkedList<T>,mut list_b:LinkedList<T>) -> Self
+    where 
+        T: Ord
 	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+        let mut res = LinkedList::new();
+
+        while let (Some(a), Some(b)) = (list_a.start, list_b.start) {
+            let take_a = unsafe {
+                a.as_ref().val <= b.as_ref().val
+            };
+
+            if take_a {
+                let node = list_a.pop_front().unwrap();
+                res.append(node);
+            } else {
+                let node = list_b.pop_front().unwrap();
+                res.append(node);
+            }
         }
+
+        if list_a.start.is_some() {
+            res.append_list(&mut list_a);
+        } else {
+            res.append_list(&mut list_b);
+        }
+
+        res
 	}
+
+    /// Caller gurantees node.next is [`None`].
+    fn append(&mut self, node: NonNull<Node<T>>) {
+        match self.end {
+            None => self.start = Some(node),
+            Some(end_ptr) => unsafe { (*end_ptr.as_ptr()).next = Some(node) }
+        }
+        self.end = Some(node);
+        self.length += 1;
+    }
+
+    fn appends(&mut self, head: NonNull<Node<T>>, length: u32) {
+        match self.end {
+            None => self.start = Some(head),
+            Some(end_ptr) => unsafe { (*end_ptr.as_ptr()).next = Some(head) }
+        }
+        self.end = Some(head);
+        self.length += length
+    }
+
+    fn pop_front(&mut self) -> Option<NonNull<Node<T>>> {
+        let mut head = self.start?;
+
+        self.start = unsafe {
+            head.as_ref().next
+        };
+
+        self.length -= 1;
+
+        if self.start.is_none() {
+            self.end = None;
+        }
+
+        Some(head)
+    }
+
+    fn append_list(&mut self, other: &mut Self) {
+        if other.start.is_none() {
+            return
+        }
+
+        match self.end {
+            None => {
+                self.start = other.start;
+            }
+            Some(mut end) => unsafe {
+                end.as_mut().next = other.start;
+            }
+        }
+
+        self.end = other.end;
+        self.length += other.length;
+
+        other.start = None;
+        other.end = None;
+        other.length = 0;
+    }
 }
 
 impl<T> Display for LinkedList<T>

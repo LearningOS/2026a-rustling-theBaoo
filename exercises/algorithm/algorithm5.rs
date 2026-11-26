@@ -3,7 +3,6 @@
 	This problem requires you to implement a basic BFS algorithm
 */
 
-//I AM NOT DONE
 use std::collections::VecDeque;
 
 // Define a graph
@@ -27,10 +26,29 @@ impl Graph {
 
     // Perform a breadth-first search on the graph, return the order of visited nodes
     fn bfs_with_return(&self, start: usize) -> Vec<usize> {
-        
-		//TODO
-
+        let mut visiting = VecDeque::from([start]);
+        let mut visited = vec![false; self.adj.len()];
         let mut visit_order = vec![];
+        visited[start] = true;
+
+        loop {
+            let node = match visiting.pop_front() {
+                None => break,
+                Some(node) => node
+            };
+
+            visit_order.push(node);
+
+            for &c in &self.adj[node] {
+                if visited[c] {
+                    continue;
+                }
+
+                visiting.push_back(c);
+                visited[c] = true;
+            }
+        }
+
         visit_order
     }
 }
