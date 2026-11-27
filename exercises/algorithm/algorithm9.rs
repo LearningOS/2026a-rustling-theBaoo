@@ -36,6 +36,7 @@ where
 
     pub fn add(&mut self, value: T) {
         self.items.push(value);
+        self.count += 1;
         self.fresh();
     }
 
@@ -71,7 +72,7 @@ where
     fn fresh(&mut self) {
         let mut i = self.items.len() - 1;
 
-        while i > 0 {
+        while i > 1 {
             let p = self.parent_idx(i);
 
             if (self.comparator)(&self.items[i], &self.items[p]) {
